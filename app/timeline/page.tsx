@@ -4,7 +4,7 @@ import { SiteHeader } from '@/components/site-header'
 
 export const metadata: Metadata = createPageMetadata(
   'Publication Timeline',
-  'Follow the publication history of Sherlock Holmes, from A Study in Scarlet in 1887 through the final case-book in 1927.',
+  'Follow the Sherlock Holmes canon from A Study in Scarlet in 1887 through the final case-book in 1927, with later Holmes-related writing identified separately through 1948.',
   '/timeline',
 )
 import { TimelineContent } from '@/components/timeline-content'
@@ -14,9 +14,9 @@ export default function TimelinePage() {
     <main className="editorial-page timeline-page">
       <SiteHeader />
       <section className="page-hero compact-hero timeline-hero">
-        <p className="page-kicker" data-reveal>PUBLICATION CHRONOLOGY · 1887—1927</p>
-        <h1 data-reveal>Four decades.<br /><em>One remarkable mind.</em></h1>
-        <p data-reveal>A reading timeline through the publication history of Sherlock Holmes—from the first novel to the final case-book.</p>
+        <p className="page-kicker" data-reveal>PUBLICATION CHRONOLOGY · 1887—1948</p>
+        <h1 data-reveal>A literary history.<br /><em>Across decades.</em></h1>
+        <p data-reveal>The Sherlock Holmes canon appeared from 1887 through 1927; later Holmes-related writing is listed separately by publication decade.</p>
       </section>
       <section className="editorial-wrap timeline-content">
         <div className="page-section-heading" data-reveal>

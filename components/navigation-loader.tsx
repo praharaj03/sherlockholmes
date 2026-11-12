@@ -74,7 +74,10 @@ export function NavigationLoader() {
   useEffect(() => {
     if (lastPathname.current === pathname) return
     lastPathname.current = pathname
-    if (pendingNavigation.current) finishTransition()
+    if (pendingNavigation.current) {
+      if (document.scrollingElement) document.scrollingElement.scrollTop = 0
+      finishTransition()
+    }
   }, [pathname, finishTransition])
 
   if (state === 'hidden') return null

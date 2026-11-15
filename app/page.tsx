@@ -1,33 +1,69 @@
-'use client'
-
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowRight, Bookmark, BookOpen, ChevronDown, Compass, Feather, Menu, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
-import { stories, collections } from '@/lib/stories'
+import { ArrowDown, ArrowRight, BookOpen, Compass, Feather } from 'lucide-react'
+import { SiteHeader } from '@/components/site-header'
+import { stories } from '@/lib/stories'
 
-export default function Home() {
-  const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState('All works')
-  const [view, setView] = useState<'grid'|'list'|'timeline'>('grid')
-  const [saved, setSaved] = useState<string[]>([])
-  const [savedLoaded, setSavedLoaded] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  useEffect(() => { try { setSaved(JSON.parse(window.localStorage.getItem('holmes-saved-cases') || '[]')) } catch { setSaved([]) } finally { setSavedLoaded(true) } }, [])
-  useEffect(() => { if (savedLoaded) window.localStorage.setItem('holmes-saved-cases', JSON.stringify(saved)) }, [saved, savedLoaded])
-  useEffect(() => { const onKeyDown = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); document.querySelector<HTMLInputElement>('.search-box input')?.focus() } }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown) }, [])
-  const featured = stories.slice(0, 6)
-  const filtered = useMemo(() => stories.filter(s => (filter==='All works' || s.type===filter || (filter==='Additional writing' && s.collection==='Additional writing')) && `${s.title} ${s.collection} ${s.year} ${s.description} ${s.type}`.toLowerCase().includes(query.toLowerCase())), [query,filter])
-  const toggleSaved = (slug:string) => setSaved(current => current.includes(slug) ? current.filter(x=>x!==slug) : [...current,slug])
-  return <main>
-    <header className="topbar"><Link href="#top" className="brand"><span className="brand-mark">SH</span><span>THE SHERLOCK<br/>HOLMES ARCHIVE</span></Link><button className="menu-toggle" aria-label="Toggle navigation" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<X/>:<Menu/>}</button><nav className={menuOpen?'nav open':'nav'}><a href="#collection">The collection</a><a href="#timeline">Timeline</a><a href="#baker-street">Baker Street</a><a href="#archive">About the archive</a></nav><a className="nav-cta" href="#collection">Enter the archive <ArrowRight size={15}/></a></header>
-    <section className="hero" id="top"><div className="hero-image"/><div className="hero-grain"/><div className="hero-content"><p className="eyebrow"><span/> THE COMPLETE LITERARY ARCHIVE · EST. 1887</p><h1>The game is<br/><em>never over.</em></h1><p className="hero-copy">Every mystery. Every clue. Every story.<br/>Step into the world of the world&apos;s greatest consulting detective.</p><div className="hero-actions"><a href="#collection" className="button-gold">Explore the collection <ArrowRight size={16}/></a><a href="#timeline" className="text-link">Discover the timeline <ArrowDown size={15}/></a></div></div><div className="hero-caption"><span>51°31&apos; N &nbsp; 0°09&apos; W</span><span>LONDON, 1891 — A STUDY IN SHADOW</span></div><div className="hero-seal">221B<br/><small>BAKER ST.</small></div></section>
-    <section className="stats"><div className="stat-intro">A lifetime of<br/><em>observation.</em></div><div className="stat"><strong>4</strong><span>Original novels</span></div><div className="stat"><strong>56</strong><span>Original short stories</span></div><div className="stat"><strong>5</strong><span>Principal collections</span></div><div className="stat"><strong>2</strong><span>Major stage plays</span></div><p className="stat-note">Original Doyle works · adaptations and auxiliary writings catalogued separately</p></section>
-    <section className="featured section-wrap"><div className="section-heading"><div><p className="eyebrow">THE ESSENTIALS</p><h2>Begin with a <em>classic.</em></h2></div><a href="#collection" className="under-link">View all works <ArrowRight size={15}/></a></div><div className="featured-grid">{featured.map((story,i)=><Link href={`/story/${story.slug}`} className={`feature-card cover-${i}`} key={story.slug}><div className="cover-art" style={{'--cover':story.color} as React.CSSProperties}><span className="cover-rule"/><span className="cover-kicker">A SHERLOCK HOLMES MYSTERY</span><div className="cover-illustration">{['⌕','✦','♧','☾','♜','⌖'][i]}</div><span className="cover-title">{story.title}</span><span className="cover-author">ARTHUR CONAN DOYLE</span><span className="cover-rule bottom"/></div><div className="feature-meta"><span>{story.year} <i>·</i> {story.type}</span><span className="feature-arrow"><ArrowRight size={16}/></span></div><h3>{story.title}</h3></Link>)}</div></section>
-    <section className="collection-section" id="collection"><div className="section-wrap"><div className="section-heading"><div><p className="eyebrow">THE COMPLETE CATALOGUE</p><h2>Every case, <em>accounted for.</em></h2><p className="section-subtitle">Browse the canon, from the first page to the final unfinished fragment.</p></div><div className="collection-count"><strong>{stories.length}</strong><span>catalogued works</span></div></div><div className="browse-tools"><label className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search stories, collections, years…" aria-label="Search the archive"/><kbd>⌘ K</kbd></label><div className="view-switch" aria-label="Catalogue view">{(['grid','list','timeline'] as const).map(v=><button key={v} onClick={()=>setView(v)} className={view===v?'active':''}>{v==='grid'?'Covers':v==='list'?'List':'Timeline'}</button>)}</div></div><div className="filters" role="group" aria-label="Filter works">{collections.map(c=><button key={c} className={filter===c?'selected':''} onClick={()=>setFilter(c)}>{c}<span>{c==='All works'?stories.length:stories.filter(s=>s.type===c||s.collection===c).length}</span></button>)}</div>
-    {view==='timeline'&&<div className="timeline-intro" id="timeline"><span className="timeline-line"/><div><b>1887</b><span>First publication chronology · the fictional timeline is distinct</span></div><div><b>1927</b><span>The last canonical story appears in print</span></div><Compass size={22}/></div>}
-    {filtered.length===0?<div className="empty"><Search size={28}/><h3>No cases found</h3><p>Try another title, character, collection or year.</p><button onClick={()=>{setQuery('');setFilter('All works')}}>Clear filters</button></div>:<div className={view==='grid'?'catalogue-grid':view==='list'?'catalogue-list':'catalogue-grid timeline-grid'}>{filtered.map((s,i)=><article className="book-item" key={s.slug}><Link href={`/story/${s.slug}`} className="mini-cover" style={{'--cover':s.color} as React.CSSProperties}><span className="mini-top">SH · {s.year}</span><span className="mini-glyph">{['⌕','✦','♧','☾','♜','⌖'][i%6]}</span><span className="mini-title">{s.title}</span><span className="mini-author">A. C. DOYLE</span></Link><div className="book-copy"><div className="book-meta"><span>{s.collection}</span><span>{s.year}</span></div><Link href={`/story/${s.slug}`}><h3>{s.title}</h3></Link><p>{s.description}</p><div className="book-bottom"><span className="type-label">{s.type}</span><button aria-label={`${saved.includes(s.slug)?'Remove bookmark for':'Bookmark'} ${s.title}`} className={saved.includes(s.slug)?'bookmark saved':'bookmark'} onClick={()=>toggleSaved(s.slug)}><Bookmark size={16} fill={saved.includes(s.slug)?'currentColor':'none'}/></button></div></div></article>)}</div>}</div></section>
-    <section className="study" id="baker-street"><div className="study-art"><div className="window-glow"/><div className="study-label">THE STUDY · 221B BAKER STREET</div></div><div className="study-copy"><p className="eyebrow">A ROOM OF ONE’S OWN</p><h2>Where the clues<br/>come <em>together.</em></h2><p>Enter the world behind the cases: the mind of Sherlock Holmes, the steadfast account of Dr. Watson, and the instruments of a singular method.</p><div className="study-links"><span><Feather size={17}/> The art of deduction</span><span><Sparkles size={17}/> People &amp; places</span><span><BookOpen size={17}/> The Baker Street years</span></div><a href="#archive" className="button-dark">Explore the study <ArrowRight size={15}/></a></div></section>
-    <section className="timeline-band" id="archive"><div><p className="eyebrow">A CHRONOLOGY IN PRINT</p><h2>Four decades.<br/><em>One remarkable mind.</em></h2><a href="#collection" className="under-link">Follow the publication trail <ArrowRight size={15}/></a></div><div className="timeline-track"><div className="track-line"/><div className="track-point first"><b>1887</b><span>A Study in Scarlet</span></div><div className="track-point"><b>1892</b><span>The Adventures</span></div><div className="track-point"><b>1902</b><span>The Hound of the Baskervilles</span></div><div className="track-point"><b>1927</b><span>The Case-Book</span></div></div></section>
-    <footer className="footer"><Link href="#top" className="brand"><span className="brand-mark">SH</span><span>THE SHERLOCK<br/>HOLMES ARCHIVE</span></Link><p>“The game is never over. The stories never end.”</p><span className="footer-note">An independent literary catalogue · Arthur Conan Doyle’s works</span></footer>
-  </main>
+export default function HomePage() {
+  const featured = stories.slice(0, 4)
+
+  return (
+    <main className="editorial-page home-page">
+      <SiteHeader />
+      <section className="hero editorial-hero" id="top">
+        <div className="hero-image" aria-hidden="true" />
+        <div className="hero-grain" aria-hidden="true" />
+        <div className="hero-content">
+          <p className="eyebrow"><span /> THE COMPLETE LITERARY ARCHIVE · EST. 1887</p>
+          <h1>The game is<br /><em>never over.</em></h1>
+          <p className="hero-copy">Every mystery. Every clue. Every story.<br />Step into the world of the world&apos;s greatest consulting detective.</p>
+          <div className="hero-actions">
+            <Link href="/works" className="button-gold">Explore the works <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link href="/timeline" className="text-link">Follow the chronology <ArrowDown size={15} aria-hidden="true" /></Link>
+          </div>
+        </div>
+        <div className="hero-caption"><span>51°31&apos; N &nbsp; 0°09&apos; W</span><span>LONDON, 1891 — A STUDY IN SHADOW</span></div>
+        <div className="hero-seal" aria-hidden="true">221B<br /><small>BAKER ST.</small></div>
+      </section>
+
+      <section className="home-stats" aria-label="Archive contents" data-reveal>
+        <div className="stat-intro">A lifetime of<br /><em>observation.</em></div>
+        <div className="stat"><strong>4</strong><span>Original novels</span></div>
+        <div className="stat"><strong>56</strong><span>Original short stories</span></div>
+        <div className="stat"><strong>5</strong><span>Principal collections</span></div>
+        <div className="stat"><strong>2</strong><span>Major stage plays</span></div>
+        <p className="stat-note">Doyle’s canon, with related writing catalogued separately</p>
+      </section>
+
+      <section className="editorial-wrap home-featured">
+        <div className="page-section-heading" data-reveal>
+          <div><p className="page-kicker">THE ESSENTIALS</p><h2>Begin with a <em>classic.</em></h2></div>
+          <Link href="/works" className="editorial-text-link">View all works <ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
+        <div className="home-feature-grid">
+          {featured.map((story, index) => (
+            <Link href={`/story/${story.slug}`} className="home-feature-card" key={story.slug} data-reveal>
+              <div className="home-feature-cover" style={{ '--cover': story.color } as React.CSSProperties}>
+                <span>{story.type.toUpperCase()} · {story.year}</span>
+                <i aria-hidden="true">{['⌕', '✦', '♧', '☾'][index]}</i>
+                <strong>{story.title}</strong>
+                <small>ARTHUR CONAN DOYLE</small>
+              </div>
+              <h3>{story.title}</h3>
+              <p>{story.description}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="home-about-band" data-reveal>
+        <div className="editorial-wrap home-about-inner">
+          <div className="home-about-mark" aria-hidden="true">221B</div>
+          <div><p className="page-kicker">A ROOM OF ONE’S OWN</p><h2>Beyond the cases,<br /><em>there is Baker Street.</em></h2><p>Meet Holmes through his habits, his method, and the familiar objects of his rooms at 221B.</p></div>
+          <Link href="/about" className="button-gold">About Sherlock Holmes <ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
+      </section>
+
+      <footer className="editorial-footer"><Link className="brand" href="/"><span className="brand-mark">SH</span><span>THE SHERLOCK<br />HOLMES ARCHIVE</span></Link><span>An independent literary catalogue</span><Link href="/timeline"><Compass size={16} aria-hidden="true" /> Publication timeline</Link><Link href="/about"><Feather size={16} aria-hidden="true" /> About the archive</Link><BookOpen size={19} aria-hidden="true" /></footer>
+    </main>
+  )
 }

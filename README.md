@@ -45,10 +45,27 @@ pnpm dev
 Run a TypeScript check with:
 
 ```bash
-pnpm exec tsc --noEmit
+pnpm typecheck
 ```
 
-The production build script is `pnpm build`.
+The production build script is `pnpm build`. Builds fail on TypeScript errors.
+
+## Deployment safeguards
+
+The GitHub Actions workflow `.github/workflows/verify.yml` runs a clean,
+frozen-lockfile installation, TypeScript checking, and a production Next.js
+build on pull requests and pushes to `main`. Use Node.js 24 and the exact
+`pnpm` version declared in `package.json` when verifying locally.
+
+Vercel should be connected to this repository with `main` as the production
+branch. Merge only after the workflow and the Vercel preview succeed, then
+check `/`, `/works`, `/timeline`, one `/story/[slug]` page, `/robots.txt`, and
+`/sitemap.xml` on the production domain. Configure a required GitHub branch
+check or Vercel Deployment Checks if production traffic must be gated until
+CI passes; the workflow alone cannot delay Vercel's automatic deployments.
+
+Vercel should expose `VERCEL_PROJECT_PRODUCTION_URL` so the site's canonical
+URLs and sitemap identify the production domain, not an individual preview.
 
 ## Project structure
 

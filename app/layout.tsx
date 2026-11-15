@@ -4,7 +4,7 @@ import './globals.css'
 import { ArchiveSoundProvider } from '@/components/archive-sound'
 import { ScrollReveal } from '@/components/scroll-reveal'
 import { NavigationLoader } from '@/components/navigation-loader'
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/seo'
+import { IS_PRODUCTION_DEPLOYMENT, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/seo'
 
 export const metadata: Metadata = {
   metadataBase: SITE_URL,
@@ -33,9 +33,9 @@ export const metadata: Metadata = {
     images: ['/holmes-london.png'],
   },
   robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true },
+    index: IS_PRODUCTION_DEPLOYMENT,
+    follow: IS_PRODUCTION_DEPLOYMENT,
+    googleBot: { index: IS_PRODUCTION_DEPLOYMENT, follow: IS_PRODUCTION_DEPLOYMENT },
   },
 }
 
